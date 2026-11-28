@@ -332,20 +332,39 @@ exports.adminToggleUserStatus = async (req, res) => {
     }
 };
 
-// Admin: Change Any User's / Customer's Password (Super Admin Only)
+// Change Any User's / Customer's Password (Permission-Based)
 exports.adminChangeUserPassword = async (req, res) => {
     try {
         const { id } = req.params;
         const { newPassword } = req.body;
 
-        const isSuperAdmin = req.user.role?.name === "Admin" || req.user.role?.name === "Super Admin";
-        if (!isSuperAdmin) {
-            return res.status(403).json({ message: "Action Not Allowed: Only Super Admin can change passwords." });
+        if (!newPassword) {
+            return res.status(400).json({ message: "New password is required" });
         }
 
         const user = await User.findById(id).populate("role");
         if (!user) {
             return res.status(404).json({ message: "User not found" });
+        }
+
+        const roleName = req.user.role?.name;
+        const isSuperAdmin = roleName === "Admin" || roleName === "Super Admin";
+        const userPermissions = req.user.role?.permissions || [];
+
+        // Check permissions based on target user type
+        const isTargetCustomer = user.role?.name === "Customer";
+        if (!isSuperAdmin) {
+            if (isTargetCustomer) {
+                const hasCustomerPerm = userPermissions.includes("change_customer_password") || userPermissions.includes("edit_user");
+                if (!hasCustomerPerm) {
+                    return res.status(403).json({ message: "Action Not Allowed: You do not have permission to change customer passwords." });
+                }
+            } else {
+                const hasUserPerm = userPermissions.includes("edit_user") || userPermissions.includes("manage_employees");
+                if (!hasUserPerm) {
+                    return res.status(403).json({ message: "Action Not Allowed: You do not have permission to change employee passwords." });
+                }
+            }
         }
 
         if (user.role && user.role.name === "Admin" && req.user.id !== user._id.toString()) {
@@ -361,12 +380,16 @@ exports.adminChangeUserPassword = async (req, res) => {
     }
 };
 
-// Admin: Delete Customer
+// Delete Customer (Permission-Based)
 exports.deleteCustomer = async (req, res) => {
     try {
-        const isSuperAdmin = req.user.role?.name === "Admin" || req.user.role?.name === "Super Admin";
-        if (!isSuperAdmin) {
-            return res.status(403).json({ message: "Access Denied: Only Super Admin can delete customers" });
+        const roleName = req.user.role?.name;
+        const isSuperAdmin = roleName === "Admin" || roleName === "Super Admin";
+        const userPermissions = req.user.role?.permissions || [];
+
+        const hasPermission = isSuperAdmin || userPermissions.includes("delete_customer");
+        if (!hasPermission) {
+            return res.status(403).json({ message: "Access Denied: You do not have permission to delete customers" });
         }
 
         const customer = await User.findById(req.params.id).populate("role");

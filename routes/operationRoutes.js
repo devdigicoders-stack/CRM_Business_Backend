@@ -36,8 +36,8 @@ router.get("/projects/:id/view-html", operationController.renderProjectInvoiceHT
 router.put("/projects/:id/equipment", protect, authorizePermission(["manage_hardware", "manage_project_workflow"]), operationController.addInstalledEquipment);
 // Assign project to employee/manager (Admin/Ops Head)
 router.put("/projects/:id/assign", protect, authorizePermission("manage_project_workflow"), operationController.assignProject);
-// Delete project (Super Admin only - verified in controller)
-router.delete("/projects/:id", protect, operationController.deleteProject);
+// Delete project (Permission-based)
+router.delete("/projects/:id", protect, authorizePermission("delete_project"), operationController.deleteProject);
 
 // ================= TASKS =================
 // Add custom task to project

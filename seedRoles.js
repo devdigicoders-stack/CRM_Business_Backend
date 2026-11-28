@@ -23,11 +23,12 @@ const rolesData = [
       // Quotations
       "create_quotation", "view_quotations", "manage_quotations",
       // Operations
-      "create_project", "view_projects", "manage_project_workflow", "manage_hardware",
+      "create_project", "view_projects", "delete_project", "manage_project_workflow", "manage_hardware",
       "create_task", "add_task_remark", "view_calendar",
       // Users & Settings
       "create_employees", "manage_employees", "create_managers",
       "assign_managers", "manage_products", "manage_settings",
+      "delete_customer", "change_customer_password",
       "monitor_activities", "view_reports", "receive_tat_notifications"
     ]
   },

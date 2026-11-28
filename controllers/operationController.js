@@ -611,13 +611,16 @@ exports.addInstalledEquipment = async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
-// ================= DELETE PROJECT (Super Admin Only) =================
+// ================= DELETE PROJECT (Permission-Based) =================
 exports.deleteProject = async (req, res) => {
     try {
-        // Enforce Super Admin check
-        const isSuperAdmin = req.user.role?.name === "Admin" || req.user.role?.name === "Super Admin";
-        if (!isSuperAdmin) {
-            return res.status(403).json({ message: "Access Denied: Only Super Admin can delete projects" });
+        const roleName = req.user.role?.name;
+        const isSuperAdmin = roleName === "Admin" || roleName === "Super Admin";
+        const userPermissions = req.user.role?.permissions || [];
+
+        const hasPermission = isSuperAdmin || userPermissions.includes("delete_project");
+        if (!hasPermission) {
+            return res.status(403).json({ message: "Access Denied: You do not have permission to delete projects" });
         }
 
         const project = await Project.findById(req.params.id);
