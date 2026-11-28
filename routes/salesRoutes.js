@@ -46,8 +46,8 @@ router.get("/quotations/public/:quotationNumber/pdf", quotationController.downlo
 router.get("/quotations/:id", protect, quotationController.getQuotationById);
 // Update Quotation (Sales Exec / Manager / Admin)
 router.put("/quotations/:id", protect, quotationController.updateQuotation);
-// Delete Quotation (Sales Exec / Manager / Admin)
-router.delete("/quotations/:id", protect, quotationController.deleteQuotation);
+// Delete Quotation (Permission-based)
+router.delete("/quotations/:id", protect, authorizePermission("delete_quotation"), quotationController.deleteQuotation);
 // Approve/Reject Quotation (Manager/Admin Only - requires manage_quotations permission)
 router.put("/quotations/:id/review", protect, authorizePermission("manage_quotations"), quotationController.reviewQuotation);
 

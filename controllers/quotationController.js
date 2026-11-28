@@ -229,15 +229,22 @@ exports.updateQuotation = async (req, res) => {
     }
 };
 
-// Delete Quotation
+// Delete Quotation (Permission-Based)
 exports.deleteQuotation = async (req, res) => {
     try {
         const quotation = await Quotation.findById(req.params.id);
         if (!quotation) return res.status(404).json({ message: "Quotation not found" });
 
-        const isAdminOrManager = req.user.role?.name === "Admin" || req.user.role?.name === "Sales Manager";
-        if (!isAdminOrManager && quotation.createdBy?.toString() !== req.user.id) {
-            return res.status(403).json({ message: "Access Denied: You cannot delete this quotation" });
+        const roleName = req.user.role?.name;
+        const isSuperAdmin = roleName === "Admin" || roleName === "Super Admin";
+        const userPermissions = req.user.role?.permissions || [];
+
+        const hasPermission = isSuperAdmin || 
+            userPermissions.includes("delete_quotation") || 
+            userPermissions.includes("manage_quotations");
+
+        if (!hasPermission && quotation.createdBy?.toString() !== req.user.id) {
+            return res.status(403).json({ message: "Access Denied: You do not have permission to delete this quotation" });
         }
 
         await Quotation.findByIdAndDelete(req.params.id);

@@ -135,6 +135,11 @@ function buildQuotationHTML(quotation, settings = {}, options = {}) {
     const taxBreakupTotalTaxable = Math.round((row1Taxable + row2Taxable) * 100) / 100;
     const taxBreakupTotalGst = Math.round((row1Gst + row2Gst) * 100) / 100;
 
+    // If On-Grid -> No Battery ('Panel + Inverter'). If NOT On-Grid -> Includes Battery ('Panel + Inverter + Battery')
+    const allItemsText = (items || []).map(i => (i.name || '') + ' ' + (i.description || '')).join(' ').toLowerCase();
+    const isOnGrid = allItemsText.includes('on-grid') || allItemsText.includes('ongrid') || allItemsText.includes('grid-tie') || allItemsText.includes('grid tie');
+    const productRowLabel = isOnGrid ? 'Panel + Inverter (Total Amount)' : 'Panel + Inverter + Battery (Total Amount)';
+
     // Dynamic Warranty Extraction from Quotation / Invoice Items
     let warrantyList = [];
     const seenWarranty = new Set();
@@ -865,7 +870,7 @@ function buildQuotationHTML(quotation, settings = {}, options = {}) {
                     <tbody>
                         <tr class="summary-row-a">
                             <td class="td-center col-code">A</td>
-                            <td class="col-desc">Panel + Inverter + Battery (Total Amount)</td>
+                            <td class="col-desc">${productRowLabel}</td>
                             <td class="td-right col-amt">₹${displayProductTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         </tr>
                         <tr class="summary-row-b">
@@ -911,7 +916,7 @@ function buildQuotationHTML(quotation, settings = {}, options = {}) {
                         <tbody>
                             <tr>
                                 <td class="td-center" style="font-weight: 700; color: #475569;">1</td>
-                                <td style="font-weight: 700; color: #0f172a;">Panel + Inverter + Battery (Total Amount)</td>
+                                <td style="font-weight: 700; color: #0f172a;">${productRowLabel}</td>
                                 <td class="td-right" style="font-family: monospace; font-weight: 700;">₹${row1Taxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                                 <td class="td-center" style="font-weight: 700;">5%</td>
                                 <td class="td-right" style="font-family: monospace; font-weight: 700;">₹${row1Gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

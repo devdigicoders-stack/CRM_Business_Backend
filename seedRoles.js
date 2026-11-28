@@ -21,7 +21,7 @@ const rolesData = [
       // Leads
       "create_lead", "view_leads", "manage_leads", "convert_lead", "verify_documents", "upload_documents", "bulk_upload_leads",
       // Quotations
-      "create_quotation", "view_quotations", "manage_quotations",
+      "create_quotation", "view_quotations", "manage_quotations", "delete_quotation",
       // Operations
       "create_project", "view_projects", "delete_project", "manage_project_workflow", "manage_hardware",
       "create_task", "add_task_remark", "view_calendar",
@@ -50,7 +50,7 @@ const rolesData = [
       // Lead management for self + team
       "create_lead", "view_leads", "manage_leads", "verify_documents", "upload_documents", "bulk_upload_leads",
       // Quotations
-      "create_quotation", "view_quotations", "manage_quotations",
+      "create_quotation", "view_quotations", "manage_quotations", "delete_quotation",
       // Can view tasks but not create
       "view_projects", "view_calendar"
     ]
